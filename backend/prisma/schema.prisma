@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  MANAGER
+  RECEPTIONIST
+  TECHNICIAN
+}
+
+// Represents a person who can sign in to FixFlow.
+model User {
+  id           String               @id @default(uuid()) @db.Uuid
+  name         String
+  email        String               @unique
+  passwordHash String
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  sessions     Session[]
+  memberships  BusinessMembership[]
+  auditLogs    AuditLog[]
+
+  @@map("users")
+}
+
+// Represents an active or historical sign-in session for a user.
+model Session {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @db.Uuid
+  tokenHash        String    @unique
+  expiresAt        DateTime
+  createdAt        DateTime  @default(now())
+  // Stores the business currently selected for this session.
+  activeBusinessId String?   @db.Uuid
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Clears the active business selection if that business is deleted.
+  activeBusiness   Business? @relation("ActiveBusinessSessions", fields: [activeBusinessId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([expiresAt])
+  // Speeds up lookups involving the session's active business.
+  @@index([activeBusinessId])
+  @@map("sessions")
+}
+
+// Represents a tenant business that uses FixFlow.
+model Business {
+  id          String               @id @default(uuid()) @db.Uuid
+  name        String
+  // Stores an optional business phone number.
+  phone       String?
+  // Stores an optional business address.
+  address     String?
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  memberships BusinessMembership[]
+  // Lists sessions that currently have this business selected.
+  activeSessions Session[]         @relation("ActiveBusinessSessions")
+  auditLogs      AuditLog[]
+  customers      Customer[]
+
+  @@map("businesses")
+}
+
+// Connects a user to a business and records their role there.
+model BusinessMembership {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  businessId String   @db.Uuid
+  role       Role
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, businessId])
+  @@index([businessId])
+  @@map("business_memberships")
+}
+
+// Records important actions performed within a business.
+model AuditLog {
+  id          String    @id @default(uuid()) @db.Uuid
+  businessId  String?   @db.Uuid
+  actorUserId String?   @db.Uuid
+  action      String
+  entityType  String
+  entityId    String?
+  metadata    Json?
+  createdAt   DateTime  @default(now())
+  business    Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  actorUser   User?     @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([businessId, createdAt])
+  @@index([actorUserId])
+  @@map("audit_logs")
+}
+
+// Stores a business customer's contact and service details.
+model Customer {
+  id         String   @id @default(uuid()) @db.Uuid
+  businessId String   @db.Uuid
+  fullName   String
+  phone      String
+  email      String?
+  address    String?
+  notes      String?
+  deletedAt  DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+
+  @@index([businessId, createdAt])
+  @@index([businessId, phone])
+  @@index([businessId, fullName])
+  @@index([businessId, deletedAt])
+  @@map("customers")
+}
