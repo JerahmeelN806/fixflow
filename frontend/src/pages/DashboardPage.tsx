@@ -164,7 +164,8 @@ function MobileDashboard({
         <button className="mobile-icon-button" aria-label="Sign out" onClick={onSignOut}><LogOut size={20} strokeWidth={1.75} /></button>
       </header>
       <div className="space-y-4 p-4">
-        <section>
+        <section className="workbench-hero">
+          <p className="workbench-kicker">Workspace overview</p>
           <div className="flex items-start gap-2"><h1 className="text-balance font-heading text-2xl font-semibold leading-tight tracking-[-0.02em]">Good {greeting}, {firstName}</h1><span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-amber/15 text-amber">{hour >= 18 ? <Moon size={17} /> : <Sun size={17} />}</span></div>
           <p className="mt-2 text-sm text-slate">Here is what is happening at {businessName}.</p>
           <p className="mt-3 text-[13px] text-slate">{date}</p>
@@ -312,7 +313,11 @@ export function DashboardPage() {
           <div className="relative">
             <button
               className="flex items-center gap-3 text-left"
+              aria-expanded={menu}
               onClick={() => setMenu(!menu)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setMenu(false);
+              }}
             >
               <span className="grid h-12 w-12 place-items-center rounded-full bg-lime font-semibold text-graphite">
                 {firstName.slice(0, 1)}
@@ -328,7 +333,7 @@ export function DashboardPage() {
               <ChevronDown className="text-slate" size={18} />
             </button>
             {menu && (
-              <div className="absolute right-0 top-14 w-40 rounded-xl border border-border bg-white p-2 shadow-lg">
+              <div className="workbench-dropdown absolute right-0 top-14 w-40 rounded-xl border border-border bg-white p-2 shadow-lg">
                 <button
                   className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-canvas"
                   onClick={signOut}
@@ -339,10 +344,11 @@ export function DashboardPage() {
             )}
           </div>
         </header>
-        <div className="page-enter mx-auto grid max-w-[1500px] gap-5 p-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="dashboard-content mx-auto grid max-w-[1500px] gap-5 p-6 2xl:grid-cols-[minmax(0,1fr)_340px]">
           <div>
-            <div className="flex flex-col justify-between gap-4 lg:flex-row lg:flex-nowrap">
+            <div className="workbench-hero flex flex-wrap justify-between gap-4">
               <div>
+                <p className="workbench-kicker">Workspace overview</p>
                 <h1 className="max-w-xl text-balance font-heading text-[28px] font-semibold leading-[1.2] tracking-[-0.02em] sm:text-[32px]">
                   Good {greeting}, {firstName}
                 </h1>
@@ -366,7 +372,7 @@ export function DashboardPage() {
             <section className="mt-8 grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
               {stats.map(([Icon, pill, label, value, hint], index) => (
                 <article
-                  className="card min-w-0 p-5 transition hover:border-slate/70"
+                  className="card workbench-stat min-w-0 p-5"
                   style={{ animationDelay: `${index * 40}ms` }}
                   key={label}
                 >

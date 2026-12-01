@@ -5,10 +5,10 @@
   "scripts": {
     "dev": "tsx watch --env-file=.env src/server.ts",
     "start": "tsx src/server.ts",
-    "build": "prisma generate",
+    "build": "prisma generate --config prisma7.config.ts",
     "db:check": "tsx --env-file=.env src/scripts/db-check.ts",
-    "db:migrate:deploy": "prisma migrate deploy",
-    "db:migrate:status": "prisma migrate status",
+    "db:migrate:deploy": "prisma migrate deploy --config prisma7.config.ts",
+    "db:migrate:status": "prisma migrate status --config prisma7.config.ts",
     "db:migrate:hosted": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/migrate-hosted.ps1",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"

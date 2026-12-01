@@ -40,7 +40,7 @@ export function BusinessOnboarding() {
     nav("/login");
   };
   return (
-    <main className="grid min-h-screen place-items-center p-6">
+    <main className="workspace-stage grid min-h-screen place-items-center p-6">
       <section className="w-full max-w-lg">
         <Logo />
         <div className="card mt-10 p-7">
@@ -127,7 +127,7 @@ export function WaitingPage() {
     nav("/login");
   };
   return (
-    <main className="grid min-h-screen place-items-center p-6">
+    <main className="workspace-stage grid min-h-screen place-items-center p-6">
       <section className="card w-full max-w-xl p-8 text-center">
         <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-lime font-heading font-extrabold">
           ✓
