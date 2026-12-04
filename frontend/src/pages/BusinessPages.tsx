@@ -9,6 +9,7 @@ import { queryClient } from "../lib/query-client";
 import { getMe, meKey, useMe } from "../features/auth/auth";
 import { SignOutDialog } from "../features/auth/SignOutDialog";
 import { Input, Logo } from "../components/ui";
+import { AppearancePicker } from "../components/AppearancePicker";
 import {
   Action,
   FieldControl,
@@ -36,22 +37,38 @@ function SetupLayout({
     <main className="app-surface setup-layout">
       <header className="setup-top">
         <Logo />
-        <Action tone="quiet" onClick={() => setSignOut(true)}>
-          Sign out
-        </Action>
+        <div className="setup-top-actions">
+          <AppearancePicker compact />
+          <Action tone="quiet" onClick={() => setSignOut(true)}>
+            Sign out
+          </Action>
+        </div>
       </header>
       <div className="setup-content">
-        <ol className="setup-progress" aria-label="Workspace setup progress">
-          <li aria-current={step === 1 ? "step" : undefined}>
-            <span>
-              <Check size={15} />
-            </span>{" "}
-            Account created
-          </li>
-          <li aria-current={step === 2 ? "step" : undefined}>
-            <span>2</span> Workspace setup
-          </li>
-        </ol>
+        <div className="setup-progress-wrap">
+          <svg
+            className="setup-connector"
+            viewBox="0 0 300 22"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M2 19 C45 19 61 3 112 3 S162 19 205 19 S252 3 298 3"
+              pathLength="1"
+            />
+          </svg>
+          <ol className="setup-progress" aria-label="Workspace setup progress">
+            <li aria-current={step === 1 ? "step" : undefined}>
+              <span>
+                <Check size={15} />
+              </span>{" "}
+              Account created
+            </li>
+            <li aria-current={step === 2 ? "step" : undefined}>
+              <span>2</span> Workspace setup
+            </li>
+          </ol>
+        </div>
         <Panel className="setup-panel">{children}</Panel>
       </div>
       {signOut && <SignOutDialog onClose={() => setSignOut(false)} />}

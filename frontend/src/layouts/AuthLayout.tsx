@@ -3,6 +3,7 @@ import { LayoutDashboard, Store, Users } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { Link } from "react-router-dom";
 import { Logo } from "../components/ui";
+import { AppearancePicker } from "../components/AppearancePicker";
 import { Avatar, Status } from "../components/workspace-ui";
 
 function ProductIllustration() {
@@ -95,6 +96,7 @@ export function AuthLayout({
           <Link to="/" aria-label="FixFlow home">
             <Logo />
           </Link>
+          <AppearancePicker compact />
         </header>
         <div className="auth-form-wrap">
           <nav className="auth-toggle" aria-label="Authentication pages">

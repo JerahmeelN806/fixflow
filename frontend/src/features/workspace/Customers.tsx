@@ -69,8 +69,11 @@ export function CustomerTable({
           </tr>
         </thead>
         <tbody>
-          {customers.map((customer) => (
-            <tr key={customer.id}>
+          {customers.map((customer, index) => (
+            <tr
+              key={customer.id}
+              style={{ animationDelay: `${Math.min(index * 38, 190)}ms` }}
+            >
               <td>
                 <button
                   className="ui-table-person"

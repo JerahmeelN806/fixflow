@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Building2,
-  CalendarDays,
   ChevronDown,
   ContactRound,
   LayoutDashboard,
@@ -16,8 +15,16 @@ import {
   Users,
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
-import { animate, motion, useReducedMotion } from "motion/react";
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useReducedMotion,
+} from "motion/react";
 import { Logo } from "../components/ui";
+import { AppearancePicker } from "../components/AppearancePicker";
+import { useWorkspaceEntrance } from "../features/workspace/useWorkspaceEntrance";
+import { CustomerActivity } from "../features/workspace/CustomerActivity";
 import {
   Action,
   Avatar,
@@ -27,7 +34,6 @@ import {
   PageHeading,
   Panel,
   Skeleton,
-  Status,
   Toast,
 } from "../components/workspace-ui";
 import { useMe } from "../features/auth/auth";
@@ -71,6 +77,8 @@ function WorkspaceNav({
   onSelect?: (view: View) => void;
   compact?: boolean;
 }) {
+  const indicatorId = useId();
+  const reduced = useReducedMotion();
   return (
     <nav className="workspace-nav" aria-label="Workspace navigation">
       {!compact && <p>Workspace</p>}
@@ -83,6 +91,18 @@ function WorkspaceNav({
           aria-label={label}
           title={compact ? label : undefined}
         >
+          {active === id && (
+            <motion.span
+              aria-hidden="true"
+              className="workspace-active-indicator"
+              layoutId={reduced ? undefined : indicatorId}
+              initial={false}
+              transition={{
+                duration: reduced ? 0 : 0.24,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+            />
+          )}
           <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
           <span>{label}</span>
         </Link>
@@ -103,137 +123,6 @@ function WorkspaceBadge({ business }: { business: Business }) {
   );
 }
 
-function CustomerChart({
-  businessId,
-  total,
-}: {
-  businessId: string;
-  total: number;
-}) {
-  const id = useId();
-  const reduced = useReducedMotion();
-  const query = useQuery({
-    ...customerList(businessId, 1, "", "createdAt", "desc", 100),
-    enabled: total > 0,
-  });
-  const week = 7 * 86_400_000;
-  const day = new Date();
-  day.setHours(23, 59, 59, 999);
-  const end = day.getTime();
-  const start = end - 4 * week;
-  // A full page of newer records can hide older records in this window.
-  const oldest = query.data?.items.at(-1);
-  const complete = Boolean(
-    query.data &&
-    (query.data.meta.total <= query.data.items.length ||
-      (oldest && Date.parse(oldest.createdAt) < start)),
-  );
-  const counts = [0, 0, 0, 0];
-  if (complete)
-    for (const customer of query.data?.items ?? []) {
-      const timestamp = Date.parse(customer.createdAt);
-      const index = Math.floor((timestamp - start) / week);
-      if (index >= 0 && index < counts.length) counts[index]++;
-    }
-  const max = Math.max(1, ...counts);
-  const points = counts.map((count, i) => ({
-    x: 22 + i * 165,
-    y: 121 - (count / max) * 92,
-  }));
-  const path = points.reduce((d, point, i) => {
-    if (!i) return `M${point.x} ${point.y}`;
-    const previous = points[i - 1];
-    const midpoint = (point.x + previous.x) / 2;
-    return `${d} C${midpoint} ${previous.y} ${midpoint} ${point.y} ${point.x} ${point.y}`;
-  }, "");
-  return (
-    <Panel className="workspace-chart">
-      <div className="workspace-panel-header">
-        <div>
-          <h2>Customer activity</h2>
-          <p>New customer records over the last four weeks</p>
-        </div>
-        <Status>
-          <CalendarDays size={14} /> 4 weeks
-        </Status>
-      </div>
-      {total === 0 ? (
-        <EmptyState
-          icon={ContactRound}
-          title="No customer activity yet"
-          description="New customer records will appear here as your directory grows."
-        />
-      ) : query.isPending ? (
-        <Skeleton rows={3} />
-      ) : query.isError ? (
-        <div className="ui-panel-feedback">
-          <Notice>{errorMessage(query.error)}</Notice>
-          <Action tone="secondary" onClick={() => void query.refetch()}>
-            Try again
-          </Action>
-        </div>
-      ) : !complete ? (
-        <EmptyState
-          icon={ContactRound}
-          title="Weekly totals unavailable"
-          description="There are more records than this chart can count accurately. Browse all customer records in the directory."
-        />
-      ) : (
-        <div className="workspace-chart-content">
-          <p>
-            <strong>{counts.reduce((sum, count) => sum + count, 0)}</strong> new
-            customers in this period
-          </p>
-          <svg
-            viewBox="0 0 539 139"
-            preserveAspectRatio="none"
-            role="img"
-            aria-label={`New customers, oldest to newest week: ${counts.join(", ")}`}
-          >
-            <defs>
-              <linearGradient id={id} x2="0" y2="1">
-                <stop stopColor="#a58bf7" stopOpacity=".38" />
-                <stop offset="1" stopColor="#a58bf7" stopOpacity=".04" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M0 29H539M0 60H539M0 91H539M0 122H539"
-              fill="none"
-              stroke="#eeeaf4"
-            />
-            <motion.path
-              d={`${path} L517 122 H22 Z`}
-              fill={`url(#${id})`}
-              initial={reduced ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: reduced ? 0 : 0.6 }}
-            />
-            <motion.path
-              d={path}
-              fill="none"
-              stroke="#9475ed"
-              strokeWidth="2.4"
-              initial={reduced ? false : { pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: reduced ? 0 : 0.8 }}
-            />
-          </svg>
-          <div className="workspace-chart-labels">
-            {counts.map((count, i) => (
-              <span key={i} title={`${count} new customers`}>
-                {new Intl.DateTimeFormat(undefined, {
-                  month: "short",
-                  day: "numeric",
-                }).format(new Date(start + (i + 1) * week))}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-    </Panel>
-  );
-}
-
 function Metric({
   label,
   value,
@@ -244,13 +133,25 @@ function Metric({
   note: string;
 }) {
   const reduced = useReducedMotion();
-  const [number, setNumber] = useState<number>();
+  const display = useRef<HTMLSpanElement>(null);
+  const previous = useRef<number | undefined>(undefined);
   useEffect(() => {
-    if (reduced || typeof value !== "number") return;
-    const animation = animate(0, value, {
-      duration: 0.55,
+    const node = display.current;
+    if (!node || typeof value !== "number") return;
+    const from = previous.current ?? 0;
+    if (reduced || from === value) {
+      node.textContent = value.toLocaleString();
+      previous.current = value;
+      return;
+    }
+    const animation = animate(from, value, {
+      duration: previous.current === undefined ? 0.45 : 0.22,
+      delay: previous.current === undefined ? 0.2 : 0,
       ease: "easeOut",
-      onUpdate: (next) => setNumber(Math.round(next)),
+      onUpdate: (next) => {
+        previous.current = Math.round(next);
+        node.textContent = previous.current.toLocaleString();
+      },
     });
     return () => animation.stop();
   }, [reduced, value]);
@@ -258,8 +159,10 @@ function Metric({
     <div className="workspace-metric">
       <span>{label}</span>
       {typeof value === "number" ? (
-        <strong aria-label={String(value)}>
-          {reduced ? value : (number ?? value)}
+        <strong aria-label={value.toLocaleString()}>
+          <span ref={display} aria-hidden="true">
+            {value.toLocaleString()}
+          </span>
         </strong>
       ) : (
         <strong>{value ?? "—"}</strong>
@@ -294,13 +197,48 @@ function Overview({
       <Plus size={17} /> Add customer
     </Action>
   ) : undefined;
+  const welcome = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const element = welcome.current;
+    if (!element || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      element.dataset.inView = String(entry.isIntersecting);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   return (
     <>
-      <PageHeading
-        title={`Welcome back, ${firstName}`}
-        description={`Here’s what’s happening at ${business.name}.`}
-        action={add}
-      />
+      <section className="workspace-welcome" ref={welcome}>
+        <div className="workspace-welcome-atmosphere" aria-hidden="true" />
+        <svg
+          className="workspace-welcome-lines"
+          viewBox="0 0 420 220"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d="M42 225C115 223 127 123 220 128S290 40 425 41M97 225C143 205 159 163 239 161S312 88 425 88M172 225C205 189 248 207 291 169S339 136 425 138" />
+        </svg>
+        <div data-entrance-title>
+          <PageHeading
+            title={`Welcome back, ${firstName}`}
+            description={`Here’s what’s happening at ${business.name}.`}
+          />
+          <div className="workspace-welcome-actions">
+            {add}
+            <Action tone="secondary" onClick={() => onNavigate("customers")}>
+              View customers
+            </Action>
+          </div>
+        </div>
+        <div className="workspace-welcome-summary" data-entrance-summary>
+          <Avatar name={business.name} square />
+          <div>
+            <strong>{business.name}</strong>
+            <small>{roleLabel(business.role)} · Current workspace</small>
+          </div>
+        </div>
+      </section>
       <Panel className="workspace-metrics" aria-label="Workspace statistics">
         <Metric
           label="Customers"
@@ -329,7 +267,7 @@ function Overview({
       </Panel>
       <div className="workspace-overview-grid">
         {recent.data && (
-          <CustomerChart
+          <CustomerActivity
             businessId={business.id}
             total={recent.data.meta.total}
           />
@@ -422,24 +360,29 @@ function Workspace({
   const [profile, setProfile] = useState(false);
   const [customer, setCustomer] = useState<CustomerView>();
   const [toast, setToast] = useState("");
+  const shell = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
   const dismiss = useCallback(() => setToast(""), []);
   const views = navigation.filter(
     (item) => item.id !== "team" || canReadTeam(business.role),
   );
   const current =
     views.find((item) => item.id === params.get("view")) ?? navigation[0];
+  useWorkspaceEntrance(shell, current.id);
   function navigate(view: View) {
     setParams(view === "overview" ? {} : { view });
   }
   return (
     <div
       className="app-surface workspace-shell"
+      ref={shell}
+      data-view={current.id}
       data-collapsed={collapsed || undefined}
     >
       <a href="#workspace-main" className="workspace-skip">
         Skip to workspace content
       </a>
-      <aside className="workspace-sidebar">
+      <aside className="workspace-sidebar" data-entrance-shell>
         <div className="workspace-side-head">
           <Link to="/" aria-label="FixFlow overview">
             <Logo />
@@ -475,7 +418,7 @@ function Workspace({
         </button>
       </aside>
       <div className="workspace-body">
-        <header className="workspace-top">
+        <header className="workspace-top" data-entrance-shell>
           <div>
             <Action
               className="workspace-menu ui-icon-action"
@@ -489,7 +432,9 @@ function Workspace({
             <p>
               <span>Workspace</span>
               <span aria-hidden="true">/</span>
-              <strong>{current.label}</strong>
+              <strong key={current.id} className="workspace-crumb">
+                {current.label}
+              </strong>
             </p>
           </div>
           <div className="workspace-top-right">
@@ -518,37 +463,50 @@ function Workspace({
                 <span>{user.name}</span>
                 <ChevronDown size={15} />
               </button>
-              {profile && (
-                <div className="workspace-dropdown" id="workspace-account-menu">
-                  <div>
-                    <strong>{user.name}</strong>
-                    <small>{user.email}</small>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setProfile(false);
-                      navigate("settings");
-                    }}
+              <AnimatePresence>
+                {profile && (
+                  <motion.div
+                    className="workspace-dropdown"
+                    id="workspace-account-menu"
+                    initial={
+                      reduced ? false : { opacity: 0, y: -5, scale: 0.98 }
+                    }
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={reduced ? undefined : { opacity: 0, y: -4 }}
+                    transition={{ duration: reduced ? 0 : 0.17 }}
                   >
-                    <Settings2 size={17} /> Account settings
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setProfile(false);
-                      setSignOut(true);
-                    }}
-                  >
-                    <LogOut size={17} /> Sign out
-                  </button>
-                </div>
-              )}
+                    <div>
+                      <strong>{user.name}</strong>
+                      <small>{user.email}</small>
+                    </div>
+                    <AppearancePicker />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfile(false);
+                        navigate("settings");
+                      }}
+                    >
+                      <Settings2 size={17} /> Account settings
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfile(false);
+                        setSignOut(true);
+                      }}
+                    >
+                      <LogOut size={17} /> Sign out
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </header>
         <main
           className="workspace-content"
+          data-overview={current.id === "overview" || undefined}
           id="workspace-main"
           tabIndex={-1}
           key={current.id}

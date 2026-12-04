@@ -18,6 +18,7 @@ import {
 import { Link } from "react-router-dom";
 import { ProductDemo } from "./landing/ProductDemo";
 import { useLandingMotion } from "./landing/useLandingMotion";
+import { AppearancePicker } from "../components/AppearancePicker";
 import "./landing/landing.css";
 
 const navLinks = [
@@ -653,6 +654,7 @@ function Footer() {
       <div className="ff-container ff-footer-bottom">
         <span>© {new Date().getFullYear()} FixFlow. All rights reserved.</span>
         <span>Built for independent repair businesses.</span>
+        <AppearancePicker compact />
       </div>
     </footer>
   );

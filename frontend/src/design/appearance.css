@@ -1,0 +1,570 @@
+.appearance-picker {
+  min-width: 0;
+  padding: 8px;
+  color: var(--ff-ink);
+}
+.appearance-picker legend {
+  padding-inline: 4px;
+  color: var(--ff-muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+.appearance-picker > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--ff-border);
+  border-radius: 9px;
+  background: var(--ff-well);
+}
+.appearance-picker button,
+.workspace-dropdown .appearance-picker button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 40px;
+  min-width: 34px;
+  padding: 3px 5px;
+  gap: 4px;
+  border-radius: 6px;
+  font-size: 0.73rem;
+  line-height: 1;
+}
+.appearance-picker button:hover {
+  background: var(--ff-hover);
+}
+.appearance-picker button[aria-pressed="true"] {
+  background: var(--ff-soft);
+  color: var(--ff-accent-ink);
+}
+.appearance-picker button[aria-pressed="true"] svg {
+  animation: appearance-icon 240ms var(--ff-ease);
+}
+.appearance-picker.appearance-compact {
+  padding: 0;
+}
+.appearance-compact legend,
+.appearance-compact button span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+@keyframes appearance-icon {
+  from {
+    transform: rotate(-14deg) scale(0.83);
+  }
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(root) {
+  animation-duration: 260ms;
+}
+::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: appearance-reveal 260ms var(--ff-ease) both;
+  mix-blend-mode: normal;
+}
+@keyframes appearance-reveal {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+html[data-theme-fallback]::after {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  content: "";
+  pointer-events: none;
+  background: var(--ff-bg);
+  animation: appearance-fallback 200ms ease-out both;
+}
+@keyframes appearance-fallback {
+  from {
+    opacity: 0.22;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme-fallback]::after {
+    display: none;
+  }
+  .appearance-picker button svg,
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+/* Preserve the light styles and share semantic dark surfaces across the app. */
+html[data-theme="dark"]
+  :is(
+    .ui-secondary,
+    .ui-input,
+    .ui-select select,
+    .ui-dialog,
+    .workspace-dropdown,
+    .ui-toast,
+    .workspace-skip,
+    .auth-product-window,
+    .auth-product-profile,
+    .auth-form-side,
+    .workspace-badge,
+    .workspace-side-profile
+  ) {
+  background: var(--ff-card);
+  border-color: var(--ff-border);
+  color: var(--ff-ink);
+}
+html[data-theme="dark"]
+  :is(.ui-dialog, .workspace-dropdown, .ui-toast, .auth-product-profile) {
+  background: var(--ff-elevated);
+  box-shadow: var(--ff-shadow);
+}
+html[data-theme="dark"] :is(.workspace-sidebar, .auth-product-window > aside) {
+  background: var(--ff-sidebar);
+  border-color: var(--ff-border);
+}
+html[data-theme="dark"] .workspace-top {
+  background: color-mix(in srgb, var(--ff-sidebar) 94%, transparent);
+}
+html[data-theme="dark"] :is(.ui-table thead, .setup-email, .auth-toggle) {
+  background: var(--ff-well);
+  color: var(--ff-quiet);
+  border-color: var(--ff-border);
+}
+html[data-theme="dark"] :is(.ui-input, .ui-select select) {
+  border-color: var(--ff-field-border);
+}
+html[data-theme="dark"] .ui-input::placeholder {
+  color: var(--ff-muted);
+}
+html[data-theme="dark"]
+  .app-surface
+  :is(.ui-input, .ui-select select):focus-visible {
+  border-color: var(--ff-focus);
+  box-shadow: 0 0 0 3px var(--ff-focus-ring);
+}
+html[data-theme="dark"]
+  .app-surface
+  :is(button, a, input, select, textarea):focus-visible,
+html[data-theme="dark"] .ff-site :focus-visible {
+  outline-color: var(--ff-focus);
+}
+html[data-theme="dark"] .ui-input[aria-invalid="true"] {
+  border-color: var(--ff-status-error);
+}
+html[data-theme="dark"]
+  :is(.ui-label, .ui-field label, .workspace-top p strong) {
+  color: var(--ff-label);
+}
+html[data-theme="dark"]
+  :is(
+    .workspace-nav a,
+    .workspace-nav p,
+    .workspace-metric small,
+    .workspace-chart-labels,
+    .setup-progress li,
+    .auth-visual-copy p,
+    .auth-product-body small,
+    .auth-product-profile small,
+    .auth-product-window > aside,
+    .auth-layout .auth-password-toggle,
+    .auth-layout .auth-input-icon,
+    .ui-select svg,
+    .ui-toast button
+  ) {
+  color: var(--ff-quiet);
+}
+html[data-theme="dark"]
+  :is(
+    .ui-quiet,
+    .ui-icon,
+    .ui-avatar,
+    .ui-status,
+    .ui-search svg,
+    .workspace-quick-links .ui-action svg,
+    .workspace-nav a[aria-current="page"],
+    .auth-layout .auth-link,
+    .auth-layout .auth-alert-link,
+    .setup-alternate a,
+    .setup-progress li[aria-current],
+    button.ui-table-person:hover strong
+  ) {
+  color: var(--ff-accent-ink);
+}
+html[data-theme="dark"]
+  :is(
+    .ui-avatar,
+    .auth-product-active,
+    .setup-progress li > span,
+    .auth-toggle a[aria-current="page"]
+  ) {
+  background: var(--ff-soft);
+  color: var(--ff-accent-ink);
+}
+html[data-theme="dark"]
+  :is(
+    .ui-secondary,
+    .ui-quiet,
+    .workspace-nav a,
+    .workspace-side-profile,
+    .workspace-profile-trigger,
+    .ui-table tbody tr,
+    .auth-layout .auth-password-toggle
+  ):hover,
+html[data-theme="dark"] .workspace-profile-trigger[aria-expanded="true"] {
+  background: var(--ff-hover);
+  border-color: var(--ff-field-border);
+}
+html[data-theme="dark"] .ui-notice {
+  color: var(--ff-status-error);
+  background: var(--ff-status-error-bg);
+  border-color: var(--ff-status-error-border);
+}
+html[data-theme="dark"] .ui-notice-success {
+  color: var(--ff-status-good);
+  background: var(--ff-status-good-bg);
+  border-color: var(--ff-status-good-border);
+}
+html[data-theme="dark"] :is(.ui-toast span svg, .auth-password-hint[data-met]) {
+  color: var(--ff-status-good);
+}
+html[data-theme="dark"] .ui-field-error {
+  color: var(--ff-status-error);
+}
+.ui-primary {
+  background: var(--ff-brand-surface);
+  color: var(--ff-brand-ink);
+}
+.ui-primary:not(:disabled):hover {
+  background: var(--ff-accent);
+}
+.ui-danger {
+  background: var(--ff-danger);
+}
+.ui-danger:not(:disabled):hover {
+  background: var(--ff-danger-hover);
+}
+.ui-skeleton {
+  background: linear-gradient(
+      100deg,
+      var(--ff-skeleton) 30%,
+      var(--ff-skeleton-highlight) 50%,
+      var(--ff-skeleton) 70%
+    )
+    120% 0 / 200% 100%;
+}
+html[data-theme="dark"] .ui-dialog::backdrop {
+  background: #08060eb3;
+}
+html[data-theme="dark"] .auth-visual {
+  background:
+    radial-gradient(ellipse at 55% 62%, var(--ff-glow), transparent 66%),
+    var(--ff-glow-subtle);
+  border-color: var(--ff-border);
+}
+html[data-theme="dark"] .setup-layout {
+  background:
+    radial-gradient(ellipse at 50% 38%, var(--ff-glow-subtle), transparent 68%),
+    var(--ff-bg);
+}
+.auth-brand-bar,
+.setup-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.setup-top-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* The public page retains its layout and light colors. Dark mode only changes surfaces and contrast. */
+html[data-theme="dark"]
+  .ff-site
+  :is(
+    .ff-mobile-menu,
+    .ff-dashboard-main,
+    .ff-dashboard-shell,
+    .ff-dashboard-stats,
+    .ff-chart-card,
+    .ff-activity-table,
+    .ff-directory-table,
+    .ff-jobs-panel,
+    .ff-team-summary,
+    .ff-feature-card,
+    .ff-customer-detail,
+    .ff-repair-card,
+    .ff-team-detail,
+    .ff-setup-card,
+    .ff-board-columns article,
+    .ff-member-grid article,
+    .ff-demo-workspace,
+    .ff-button-secondary,
+    .ff-mobile-menu-actions > a:first-child,
+    .ff-dashboard-topbar button,
+    .ff-panel-tools button,
+    .ff-widget-heading button,
+    .ff-team-summary button,
+    .ff-setup-field span,
+    .ff-planned-banner span
+  ) {
+  background: var(--ff-card);
+  border-color: var(--ff-border);
+  color: var(--ff-ink);
+}
+html[data-theme="dark"]
+  .ff-site
+  :is(
+    .ff-dashboard-sidebar,
+    .ff-footer,
+    .ff-category-strip,
+    .ff-mini-list,
+    .ff-team-roster,
+    .ff-table-head,
+    .ff-directory-head,
+    .ff-board-columns > div,
+    .ff-detail-grid span,
+    .ff-repair-stages button > span,
+    .ff-footer-grid > div > span small
+  ) {
+  background: var(--ff-sidebar);
+  border-color: var(--ff-border);
+  color: var(--ff-muted);
+}
+html[data-theme="dark"]
+  .ff-site
+  :is(
+    .ff-dashboard-topbar,
+    .ff-demo-profile,
+    .ff-dashboard-stats > div,
+    .ff-table-row,
+    .ff-directory-row,
+    .ff-panel-tools label,
+    .ff-assignment,
+    .ff-team-detail > div,
+    .ff-member-grid article > div,
+    .ff-step-list li,
+    .ff-footer-bottom,
+    .ff-mobile-menu-inner > a,
+    .ff-operation-list span
+  ) {
+  border-color: var(--ff-border);
+}
+html[data-theme="dark"] .ff-nav-wrap {
+  background: color-mix(in srgb, var(--ff-sidebar) 90%, transparent);
+}
+html[data-theme="dark"] .ff-nav-wrap[data-scrolled] {
+  border-color: var(--ff-border);
+}
+html[data-theme="dark"] .ff-hero-glow {
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--ff-glow) 82%, transparent),
+    transparent 69%
+  );
+}
+html[data-theme="dark"]
+  .ff-site
+  :is(
+    .ff-hero h1,
+    .ff-wordmark,
+    .ff-table-row b,
+    .ff-detail-grid strong,
+    .ff-assignment strong,
+    .ff-step-list li[data-active] strong,
+    .ff-team-summary span strong
+  ) {
+  color: var(--ff-ink);
+}
+html[data-theme="dark"] .ff-wordmark-icon {
+  background: var(--ff-ink);
+}
+html[data-theme="dark"] .ff-demo-logo > span {
+  color: var(--ff-bg);
+}
+html[data-theme="dark"]
+  .ff-site
+  :is(
+    .ff-nav-links,
+    .ff-login-link,
+    .ff-table-row,
+    .ff-dashboard-tabs button,
+    .ff-sidebar-utility,
+    .ff-directory-row small,
+    .ff-board-columns footer span,
+    .ff-board-columns article > span,
+    .ff-demo-workspace small,
+    .ff-demo-profile small,
+    .ff-member-grid article > small,
+    .ff-chart-labels,
+    .ff-concept-note,
+    .ff-step-list strong,
+    .ff-category-strip li,
+    .ff-footer-grid a,
+    .ff-footer-grid > div > span,
+    .ff-operation-list span,
+    .ff-customer-heading small,
+    .ff-mini-list small,
+    .ff-team-roster small,
+    .ff-team-detail > small,
+    .ff-assignment,
+    .ff-team-detail > div,
+    .ff-repair-topline small,
+    .ff-setup-card > small,
+    .ff-setup-field,
+    .ff-people-setup > p,
+    .ff-widget-heading small,
+    .ff-dashboard-stats span,
+    .ff-dashboard-stats small,
+    .ff-dashboard-topbar p,
+    .ff-chart-total span,
+    .ff-directory-head,
+    .ff-board-columns article > small
+  ) {
+  color: var(--ff-muted);
+}
+html[data-theme="dark"]
+  .ff-site
+  :is(.ff-nav-links a, .ff-login-link, .ff-footer-grid a):hover {
+  color: var(--ff-ink);
+}
+html[data-theme="dark"] .ff-site :is(.ff-menu-button, .ff-button-dark) {
+  background: var(--ff-elevated);
+  border-color: var(--ff-field-border);
+}
+html[data-theme="dark"] .ff-site .ff-button-secondary {
+  color: var(--ff-ink) !important;
+}
+html[data-theme="dark"]
+  .ff-site
+  :is(
+    .ff-button-secondary,
+    .ff-dashboard-tabs button,
+    .ff-sidebar-utility
+  ):hover {
+  background: var(--ff-hover);
+}
+html[data-theme="dark"]
+  .ff-site
+  :is(
+    .ff-announcement,
+    .ff-announcement span,
+    .ff-demo-label,
+    .ff-avatar,
+    .ff-planned-banner,
+    .ff-concept-note strong,
+    .ff-demo-workspace > span:first-child,
+    .ff-dashboard-tabs button[aria-selected="true"],
+    .ff-dashboard-tabs button small,
+    .ff-mini-list button[aria-pressed="true"],
+    .ff-team-roster button[aria-pressed="true"],
+    .ff-device-icon,
+    .ff-setup-icon,
+    .ff-repair-stages button[data-active] > span,
+    .ff-table-row i
+  ) {
+  background: var(--ff-soft);
+  color: var(--ff-accent-ink);
+  border-color: var(--ff-border);
+}
+html[data-theme="dark"]
+  .ff-site
+  :is(.ff-status, .ff-table-row i[data-status="Ready"]) {
+  background: var(--ff-status-good-bg);
+  color: var(--ff-status-good);
+}
+html[data-theme="dark"]
+  .ff-site
+  :is(.ff-dashboard-stats b, .ff-member-grid article i) {
+  color: var(--ff-status-good);
+}
+html[data-theme="dark"] .ff-site .ff-table-row i[data-status="Awaiting part"] {
+  background: #403022;
+  color: #f0ca9d;
+}
+html[data-theme="dark"]
+  .ff-site
+  :is(
+    .ff-kicker,
+    .ff-operation-list b,
+    .ff-step-list li[data-active] button > span:first-child,
+    .ff-repair-stages button[data-active]
+  ) {
+  color: var(--ff-accent-ink);
+}
+html[data-theme="dark"]
+  .ff-site
+  :is(.ff-feature-preview, .ff-onboarding-stage) {
+  background: linear-gradient(145deg, var(--ff-glow-subtle), var(--ff-glow));
+  border-color: var(--ff-border);
+}
+html[data-theme="dark"] .ff-site .ff-chart-gridlines path {
+  stroke: var(--ff-chart-grid);
+}
+html[data-theme="dark"] .ff-site .ff-chart-line {
+  stroke: var(--ff-chart);
+}
+html[data-theme="dark"] .ff-site .ff-step-list li::before,
+html[data-theme="dark"] .ff-site .ff-progress-line {
+  background: var(--ff-soft);
+}
+html[data-theme="dark"] .ff-site .ff-cta {
+  background: linear-gradient(118deg, #513c84, #3d2b67 55%, #2e234b);
+}
+html[data-theme="dark"] .ff-footer-grid {
+  border-color: var(--ff-border);
+}
+html[data-theme="dark"]
+  .ff-site
+  :is(
+    .ff-footer-bottom,
+    .ff-demo-disclaimer,
+    .ff-empty-state,
+    .ff-team-summary > span,
+    .ff-concept-note,
+    .ff-board-columns h4 span,
+    .ff-widget-heading small,
+    .ff-dashboard-stats small,
+    .ff-repair-stages button,
+    .ff-step-list button > span:first-child
+  ) {
+  color: var(--ff-muted);
+}
+html[data-theme="dark"]
+  .ff-site
+  :is(
+    .ff-step-list li[data-active] button > span:first-child,
+    .ff-repair-stages button[data-active],
+    .ff-repair-stages button[data-active] > span
+  ) {
+  color: var(--ff-accent-ink);
+}
+html[data-theme="dark"] .ff-site .ff-stage-glow {
+  background: color-mix(in srgb, var(--ff-glow) 62%, transparent);
+}
+html[data-theme="dark"] .ff-site .ff-button-light {
+  background: var(--ff-ink);
+  color: var(--ff-brand-ink) !important;
+}
+html[data-theme="dark"] .ff-site .ff-demo-primary {
+  color: var(--ff-brand-ink) !important;
+}
+html[data-theme="dark"] .ff-site .ff-avatar-add {
+  color: var(--ff-quiet);
+}

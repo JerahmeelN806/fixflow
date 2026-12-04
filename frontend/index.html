@@ -12,6 +12,32 @@
       content="Keep your repair shop’s customer records, team access, and business details in one workspace."
     />
     <meta name="theme-color" content="#FAF9FC" />
+    <script>
+      (() => {
+        let preference;
+        try {
+          preference = localStorage.getItem("fixflow.appearance");
+        } catch {}
+        const dark =
+          preference === "dark" ||
+          (preference !== "light" &&
+            matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.querySelector('meta[name="theme-color"]').content = dark
+          ? "#15131d"
+          : "#faf9fc";
+      })();
+    </script>
+    <style>
+      html[data-theme="dark"] {
+        background: #15131d;
+        color-scheme: dark;
+      }
+      html[data-theme="light"] {
+        background: #faf9fc;
+        color-scheme: light;
+      }
+    </style>
     <link rel="icon" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
