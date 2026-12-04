@@ -1,0 +1,30 @@
+:root {
+  --ff-bg: #faf9fc;
+  --ff-card: #ffffff;
+  --ff-ink: #18181d;
+  --ff-muted: #71717a;
+  --ff-soft: #f1edff;
+  --ff-accent: #a58bf7;
+  --ff-accent-dark: #8f70eb;
+  --ff-border: #eae8ef;
+  --ff-shadow:
+    0 28px 70px -42px rgb(41 30 78 / 0.28), 0 3px 14px rgb(30 24 48 / 0.04);
+  --ff-font:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  --ff-mark: polygon(
+    30% 4%,
+    98% 4%,
+    87% 25%,
+    42% 25%,
+    37% 40%,
+    76% 40%,
+    65% 59%,
+    31% 59%,
+    23% 88%,
+    3% 99%
+  );
+  --ff-radius: 8px;
+  --ff-panel-radius: 14px;
+  --ff-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
